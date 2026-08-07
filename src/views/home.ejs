@@ -1,0 +1,117 @@
+<%- include("partials/head", { pageTitle: "Home" }) %>
+<div class="pf-cols">
+  <div class="pf-main">
+    <div id="feed-newbanner" class="feed-newbanner" style="display:none"><a href="/home">New activity — click to refresh</a></div>
+    <div class="box">
+      <div class="box-header">Share something?</div>
+      <div class="box-body">
+        <% if (wallMessage) { %><div class="form-error"><%= wallMessage %></div><% } %>
+        <form method="post" action="/wall/<%= currentUser.username %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+          <input type="hidden" name="from" value="home">
+          <textarea name="body" rows="3" maxlength="1000" class="msg-input" placeholder="Share something?"></textarea>
+          <div class="mb"><input type="file" name="file" accept="image/*"></div>
+          <div><button type="submit" class="btn">Post</button> <span class="hint">Up to 1000 characters, plus an optional picture.</span></div>
+        </form>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-header">News feed</div>
+      <div class="box-body">
+        <% if (!feedItems.length) { %>
+          <p class="muted">Nothing here yet &mdash; activity from your friends will show up here.</p>
+        <% } else { %>
+          <% feedItems.forEach(function (item) { %>
+            <% if (item.kind === "wall_post") { %>
+              <div class="msg">
+                <span class="msg-author"><a href="/profile/<%= item.author.username %>"><%= item.author.displayName %></a></span>
+                wrote on
+                <span class="msg-author"><a href="/profile/<%= item.wallOwner.username %>"><%= item.wallOwner.displayName %></a></span>'s wall
+                <span class="msg-time muted"><%= item.createdAt.toISOString().slice(0, 16).replace("T", " ") %></span>
+                <% if (item.canDelete) { %>
+                  <form method="post" action="/wall/delete/<%= item.postId %>" style="display:inline; float:right;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="linkbtn">delete</button>
+                  </form>
+                <% } %>
+                <% if (item.body) { %><div class="msg-body"><%= item.body %></div><% } %>
+                <% if (item.imagePath) { %>
+                  <a href="<%= item.imagePath.replace(/\.webp$/, '-full.webp') %>" target="_blank"><img src="<%= item.imagePath %>" class="msg-image" alt=""></a>
+                <% } %>
+                <%- include("partials/like-widget", { postId: item.postId, summary: item.likes }) %>
+                <%- include("partials/comment-widget", { postId: item.postId, comments: item.comments }) %>
+              </div>
+            <% } else { %>
+              <div class="feed-friendship">
+                <a href="/profile/<%= item.a.username %>"><%= item.a.displayName %></a>
+                and
+                <a href="/profile/<%= item.b.username %>"><%= item.b.displayName %></a>
+                became friends
+                <span class="muted"> &middot; <%= item.createdAt.toISOString().slice(0, 10) %></span>
+              </div>
+            <% } %>
+          <% }) %>
+          <% if (feedNextCursor) { %>
+            <a class="feed-older" href="/home?before=<%= encodeURIComponent(feedNextCursor.toISOString()) %>">Older posts &rarr;</a>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-side home-side">
+    <div class="box">
+      <div class="box-header">Welcome, <%= currentUser.displayName %> <a class="editlink" href="/profile/edit">[ edit ]</a></div>
+      <div class="box-body">
+        <% if (pendingCount > 0) { %>
+          <p><a href="/friends"><strong><%= pendingCount %></strong> friend request<%= pendingCount === 1 ? "" : "s" %> waiting for you</a></p>
+        <% } else { %>
+          <p class="muted">You're all caught up. Share something or say hi to a friend.</p>
+        <% } %>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-header">Your friends (<%= friends.length %>)</div>
+      <div class="box-body">
+        <% if (!friends.length) { %>
+          <p class="muted">No friends yet. <a href="/friends">Add someone</a> to get started.</p>
+        <% } else { %>
+          <ul class="navlist">
+            <% friends.forEach(function (f) { %>
+              <li><a href="/profile/<%= f.user.username %>"><%= f.user.profile ? f.user.profile.displayName : f.user.username %></a></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-header">Notifications <a class="editlink" href="/notifications">[ see all ]</a></div>
+      <div class="box-body">
+        <% if (!notifications.length) { %>
+          <p class="muted">Nothing new.</p>
+        <% } else { %>
+          <ul class="navlist">
+            <% notifications.forEach(function (n) { %>
+              <li>
+                <% if (n.type === "friend_request") { %>
+                  <a href="/friends"><%= n.payload.fromDisplayName %> sent you a friend request</a>
+                <% } else if (n.type === "friend_accept") { %>
+                  <a href="/profile/<%= n.payload.fromUsername %>"><%= n.payload.fromDisplayName %> accepted your friend request</a>
+                <% } else if (n.type === "message") { %>
+                  <a href="/messages/<%= n.payload.fromUsername %>"><%= n.payload.fromDisplayName %> sent you a message</a>
+                <% } else if (n.type === "wall_post") { %>
+                  <a href="/profile/<%= currentUser.username %>"><%= n.payload.fromDisplayName %> wrote on your wall</a>
+                <% } else if (n.type === "wall_like") { %>
+                  <a href="/profile/<%= currentUser.username %>"><%= n.payload.fromDisplayName %> liked your wall post</a>
+                <% } else if (n.type === "wall_comment") { %>
+                  <a href="/profile/<%= currentUser.username %>"><%= n.payload.fromDisplayName %> commented on your wall post</a>
+                <% } %>
+                <span class="muted"> &middot; <%= n.createdAt.toISOString().slice(0, 10) %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include("partials/foot") %>

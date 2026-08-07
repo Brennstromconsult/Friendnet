@@ -1,0 +1,25 @@
+<%- include("partials/head", { pageTitle: "Register" }) %>
+<div class="centered-narrow">
+  <div class="box">
+    <div class="box-header">You're invited — create your account</div>
+    <div class="box-body">
+      <% if (errors.length) { %>
+      <div class="form-error">
+        <% errors.forEach(function (e) { %><div><%= e %></div><% }) %>
+      </div>
+      <% } %>
+      <form method="post" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="code" value="<%= code %>">
+        <table class="formtable">
+          <tr><td class="label">Username:</td><td><input type="text" name="username" value="<%= values.username ?? "" %>"> <span class="hint">a–z, 0–9, _</span></td></tr>
+          <tr><td class="label">Email:</td><td><input type="text" name="email" value="<%= values.email ?? "" %>"></td></tr>
+          <tr><td class="label">Display name:</td><td><input type="text" name="displayName" value="<%= values.displayName ?? "" %>"></td></tr>
+          <tr><td class="label">Password:</td><td><input type="password" name="password"> <span class="hint">min 10 characters</span></td></tr>
+          <tr><td></td><td><button type="submit" class="btn">Register</button></td></tr>
+        </table>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include("partials/foot") %>

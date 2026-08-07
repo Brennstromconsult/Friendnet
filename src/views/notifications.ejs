@@ -1,0 +1,33 @@
+<%- include("partials/head", { pageTitle: "Notifications" }) %>
+<div class="box">
+  <div class="box-header">Notifications</div>
+  <div class="box-body">
+    <% if (!notifications.length) { %>
+      <p class="muted">No notifications yet.</p>
+    <% } else { %>
+      <ul class="navlist">
+        <% notifications.forEach(function (n) { %>
+          <li>
+            <% const wallHref = "/profile/" + (n.payload.wallOwnerUsername || currentUser.username) + (n.payload.wallPostId ? "#post-" + n.payload.wallPostId : ""); %>
+            <% if (!n.readAt) { %><span class="notif-new">new</span> <% } %>
+            <% if (n.type === "friend_request") { %>
+              <a href="/friends"><%= n.payload.fromDisplayName %> sent you a friend request</a>
+            <% } else if (n.type === "friend_accept") { %>
+              <a href="/profile/<%= n.payload.fromUsername %>"><%= n.payload.fromDisplayName %> accepted your friend request</a>
+            <% } else if (n.type === "message") { %>
+              <a href="/messages/<%= n.payload.fromUsername %>"><%= n.payload.fromDisplayName %> sent you a message</a>
+            <% } else if (n.type === "wall_post") { %>
+              <a href="<%= wallHref %>"><%= n.payload.fromDisplayName %> wrote on your wall</a>
+            <% } else if (n.type === "wall_like") { %>
+              <a href="<%= wallHref %>"><%= n.payload.fromDisplayName %> liked your wall post</a>
+            <% } else if (n.type === "wall_comment") { %>
+              <a href="<%= wallHref %>"><%= n.payload.fromDisplayName %> commented on your wall post</a>
+            <% } %>
+            <span class="muted"> &middot; <%= n.createdAt.toISOString().slice(0, 16).replace("T", " ") %></span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/foot") %>

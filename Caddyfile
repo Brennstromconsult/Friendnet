@@ -1,0 +1,15 @@
+# Caddy terminates TLS and reverse-proxies to the app container.
+# DOMAIN and ACME_EMAIL are read from .env (via the caddy service's env_file).
+#
+# Caddy automatically obtains and renews a Let's Encrypt certificate for
+# {$DOMAIN}, forwards WebSocket upgrades (Socket.IO), and sets the
+# X-Forwarded-Proto header the app relies on for its secure session cookie.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip zstd
+	reverse_proxy app:3000
+}

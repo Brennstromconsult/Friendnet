@@ -1,0 +1,19 @@
+<div class="comment-widget" data-postid="<%= postId %>" data-csrf="<%= csrfToken %>">
+  <% if (comments.length) { %>
+    <div class="comment-list">
+      <% comments.forEach(function (c) { %>
+        <div class="comment" data-commentid="<%= c.id %>">
+          <span class="comment-author"><a href="/profile/<%= c.authorUsername %>"><%= c.authorDisplayName %></a></span>
+          <span class="comment-body"><%= c.body %></span>
+          <% if (c.canDelete) { %>
+            <button type="button" class="linkbtn comment-delete">delete</button>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+  <form class="comment-form">
+    <input type="text" name="body" class="comment-input" maxlength="500" placeholder="Write a comment...">
+    <button type="submit" class="linkbtn">Comment</button>
+  </form>
+</div>

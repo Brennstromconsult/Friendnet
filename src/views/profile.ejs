@@ -1,0 +1,202 @@
+<%- include("partials/head", { pageTitle: profile.displayName }) %>
+<% if (!full) { %>
+  <div class="box">
+    <div class="box-header"><%= profile.displayName %></div>
+    <div class="box-body">
+      <p class="muted"><%= profile.displayName %> only shares their profile with friends.</p>
+      <% if (rel.status === "none") { %>
+        <form method="post" action="/friends/request/<%= profileUser.username %>" class="mb">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn">Add as friend</button>
+        </form>
+      <% } else if (rel.status === "pending_out") { %>
+        <p class="muted mb">Friend request sent — waiting for <%= profile.displayName %> to confirm.</p>
+      <% } else if (rel.status === "pending_in") { %>
+        <p class="mb"><%= profile.displayName %> wants to be your friend:</p>
+        <form method="post" action="/friends/accept/<%= rel.row.id %>" style="display:inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn">Confirm</button>
+        </form>
+        <form method="post" action="/friends/decline/<%= rel.row.id %>" style="display:inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn">Ignore</button>
+        </form>
+      <% } %>
+      <form method="post" action="/friends/block/<%= profileUser.username %>" style="margin-top: 12px;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="linkbtn">block <%= profile.displayName %></button>
+      </form>
+    </div>
+  </div>
+<% } else { %>
+  <%# themeStyle is built server-side from schema-validated values only %>
+  <style><%- themeStyle %></style>
+  <div class="pf">
+    <% if (theme.bannerPath) { %>
+      <div class="pf-banner"><img src="<%= theme.bannerPath %>" alt=""></div>
+    <% } %>
+    <div class="pf-head">
+      <div class="pf-head-name">
+        <%= profile.displayName %>
+        <% if (rel.status === "self") { %><a class="editlink" href="/profile/edit">[ edit profile ]</a><% } %>
+      </div>
+      <div class="pf-head-status">
+        <% if (profile.statusText) { %>
+          <% if (theme.statusThirdPerson) { %><strong><%= profile.displayName %></strong> <% } %><%= profile.statusText %>
+        <% } else { %>
+          <span class="muted">No status set.</span>
+        <% } %>
+      </div>
+      <% if (rel.status === "friends") { %>
+        <div class="pf-head-actions">
+          <a href="/messages/<%= profileUser.username %>" class="btn">Send Message</a>
+        </div>
+      <% } %>
+      <div class="pf-head-meta">
+        Member since <%= profileUser.createdAt.toISOString().slice(0, 10) %>
+        <% if (rel.status === "friends") { %>
+          &middot; You are friends
+          <form method="post" action="/friends/block/<%= profileUser.username %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            &middot; <button type="submit" class="linkbtn">block</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="pf-cols <%= theme.layout === "two" ? "pf-two" : "pf-one" %>">
+      <div class="pf-side">
+        <div class="box">
+          <div class="box-body pf-avatar">
+            <% if (profile.avatarPath) { %>
+              <img src="<%= profile.avatarPath %>" alt="<%= profile.displayName %>">
+            <% } else { %>
+              <div class="pf-avatar-empty">no photo</div>
+            <% } %>
+          </div>
+        </div>
+        <% if (theme.songPath) { %>
+        <div class="box">
+          <div class="box-header">Profile song</div>
+          <div class="box-body">
+            <% if (theme.songTitle) { %><div class="mb"><%= theme.songTitle %></div><% } %>
+            <audio controls preload="none" src="<%= theme.songPath %>" style="width: 100%;"></audio>
+          </div>
+        </div>
+        <% } %>
+        <div class="box">
+          <div class="box-header">Friends (<%= friendCount %>)</div>
+          <div class="box-body">
+            <% if (!friends.length) { %>
+              <p class="muted">No friends yet.</p>
+            <% } else { %>
+              <ul class="navlist">
+                <% friends.forEach(function (f) { %>
+                  <li><a href="/profile/<%= f.user.username %>"><%= f.user.profile ? f.user.profile.displayName : f.user.username %></a></li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="pf-main">
+        <div class="pf-tabs">
+          <a href="/profile/<%= profileUser.username %>" class="<%= tab === "wall" ? "active" : "" %>">Wall</a>
+          <a href="/profile/<%= profileUser.username %>?tab=info" class="<%= tab === "info" ? "active" : "" %>">Info</a>
+        </div>
+
+        <% if (tab === "wall") { %>
+          <div class="box">
+            <div class="box-header">Write on <%= rel.status === "self" ? "your own" : profile.displayName + "'s" %> wall</div>
+            <div class="box-body">
+              <% if (wallMessage) { %><div class="form-error"><%= wallMessage %></div><% } %>
+              <form method="post" action="/wall/<%= profileUser.username %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+                <textarea name="body" rows="3" maxlength="1000" class="msg-input"></textarea>
+                <div class="mb"><input type="file" name="file" accept="image/*"></div>
+                <div><button type="submit" class="btn">Post</button> <span class="hint">Up to 1000 characters, plus an optional picture.</span></div>
+              </form>
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-header">Wall</div>
+            <div class="box-body">
+              <% if (!wallPosts.length) { %>
+                <p class="muted">Nothing here yet &mdash; be the first to write on this wall.</p>
+              <% } %>
+              <% wallPosts.forEach(function (p) { %>
+                <div class="msg" id="post-<%= p.id %>">
+                  <span class="msg-author">
+                    <a href="/profile/<%= p.author.username %>"><%= p.author.profile ? p.author.profile.displayName : p.author.username %></a>
+                  </span>
+                  <span class="msg-time muted"><%= p.createdAt.toISOString().slice(0, 16).replace("T", " ") %></span>
+                  <% if (p.wallOwnerId === currentUser.id || p.authorId === currentUser.id) { %>
+                    <form method="post" action="/wall/delete/<%= p.id %>" style="display:inline; float:right;">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button type="submit" class="linkbtn">delete</button>
+                    </form>
+                  <% } %>
+                  <% if (p.body) { %><div class="msg-body"><%= p.body %></div><% } %>
+                  <% if (p.imagePath) { %>
+                    <a href="<%= p.imagePath.replace(/\.webp$/, '-full.webp') %>" target="_blank"><img src="<%= p.imagePath %>" class="msg-image" alt=""></a>
+                  <% } %>
+                  <%- include("partials/like-widget", { postId: p.id, summary: likeSummaries.get(p.id) }) %>
+                  <%- include("partials/comment-widget", { postId: p.id, comments: commentLists.get(p.id) }) %>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% } else { %>
+          <% if (!boxes.length) { %>
+            <div class="box"><div class="box-body"><p class="muted"><%= profile.displayName %> hasn't filled out their profile yet.</p></div></div>
+          <% } %>
+          <% boxes.forEach(function (box) { %>
+            <div class="box">
+              <div class="box-header"><%= box.title %></div>
+              <div class="box-body">
+                <% if (box.key === "basic") { %>
+                  <table class="infotable">
+                    <% if (fields.hometown) { %><tr><td class="label">Hometown:</td><td><%= fields.hometown %></td></tr><% } %>
+                    <% if (fields.birthday) { %><tr><td class="label">Birthday:</td><td><%= fields.birthday %></td></tr><% } %>
+                    <% if (fields.relationship) { %><tr><td class="label">Relationship:</td><td><%= relationshipLabels[fields.relationship] %></td></tr><% } %>
+                    <% if (fields.political) { %><tr><td class="label">Political views:</td><td><%= fields.political %></td></tr><% } %>
+                    <% if (fields.religious) { %><tr><td class="label">Religious views:</td><td><%= fields.religious %></td></tr><% } %>
+                  </table>
+                <% } else if (box.key === "contact") { %>
+                  <table class="infotable">
+                    <tr><td class="label">IM:</td><td><%= fields.imHandle %></td></tr>
+                  </table>
+                <% } else if (box.key === "eduwork") { %>
+                  <table class="infotable">
+                    <% if (fields.education) { %><tr><td class="label">Education:</td><td class="pre"><%= fields.education %></td></tr><% } %>
+                    <% if (fields.work) { %><tr><td class="label">Work:</td><td class="pre"><%= fields.work %></td></tr><% } %>
+                  </table>
+                <% } else if (box.key === "interests") { %>
+                  <table class="infotable">
+                    <% if (fields.activities) { %><tr><td class="label">Activities:</td><td class="pre"><%= fields.activities %></td></tr><% } %>
+                    <% if (fields.interests) { %><tr><td class="label">Interests:</td><td class="pre"><%= fields.interests %></td></tr><% } %>
+                  </table>
+                <% } else if (box.key === "favorites") { %>
+                  <table class="infotable">
+                    <% if (fields.music) { %><tr><td class="label">Music:</td><td class="pre"><%= fields.music %></td></tr><% } %>
+                    <% if (fields.movies) { %><tr><td class="label">Movies:</td><td class="pre"><%= fields.movies %></td></tr><% } %>
+                    <% if (fields.tv) { %><tr><td class="label">TV:</td><td class="pre"><%= fields.tv %></td></tr><% } %>
+                    <% if (fields.books) { %><tr><td class="label">Books:</td><td class="pre"><%= fields.books %></td></tr><% } %>
+                  </table>
+                <% } else if (box.key === "about") { %>
+                  <% if (fields.aboutMe) { %><p class="pre"><%= fields.aboutMe %></p><% } %>
+                  <% if (fields.quotes) { %><p class="pre muted" style="margin-top: 6px;">&ldquo;<%= fields.quotes %>&rdquo;</p><% } %>
+                <% } else { %>
+                  <%# custom box — plain text only, escaped, newlines preserved via CSS %>
+                  <% const cb = theme.customBoxes.find(function (b) { return "custom:" + b.id === box.key; }); %>
+                  <% if (cb) { %><p class="pre"><%= cb.body %></p><% } %>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+<% } %>
+<%- include("partials/foot") %>

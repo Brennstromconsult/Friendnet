@@ -1,0 +1,30 @@
+<%- include("partials/head", { pageTitle: "Invites" }) %>
+<div class="box">
+  <div class="box-header">Invite codes</div>
+  <div class="box-body">
+    <form method="post" action="/admin/invites" class="mb">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn">Generate new invite</button>
+    </form>
+    <% if (!invites.length) { %>
+      <p class="muted">No invites yet.</p>
+    <% } else { %>
+    <table class="datatable">
+      <tr><th>Registration link</th><th>Created by</th><th>Status</th><th>Expires</th></tr>
+      <% invites.forEach(function (inv) { %>
+      <tr>
+        <td><code>/register?code=<%= inv.code %></code></td>
+        <td><%= inv.creator.username %></td>
+        <td>
+          <% if (inv.usedBy !== null) { %>used by <%= usedByMap.get(inv.usedBy) ?? "?" %>
+          <% } else if (inv.expiresAt < new Date()) { %>expired
+          <% } else { %><strong>open</strong><% } %>
+        </td>
+        <td><%= inv.expiresAt.toISOString().slice(0, 10) %></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/foot") %>

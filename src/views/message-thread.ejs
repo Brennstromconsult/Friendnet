@@ -1,0 +1,38 @@
+<%- include("partials/head", { pageTitle: "Conversation with " + displayName }) %>
+<div class="box">
+  <div class="box-header">
+    Conversation with <%= displayName %>
+    <a class="editlink" href="/profile/<%= profileHref %>">[ view profile ]</a>
+  </div>
+  <div class="box-body">
+    <div id="thread" data-partner-id="<%= target.id %>" data-partner-name="<%= displayName %>">
+      <% if (!messages.length) { %>
+        <p class="muted" id="thread-empty">No messages yet &mdash; say hi.</p>
+      <% } %>
+      <% messages.forEach(function (m) { %>
+      <div class="msg<%= m.senderId === currentUser.id ? " msg-mine" : "" %>">
+        <span class="msg-author"><%= m.senderId === currentUser.id ? currentUser.displayName : displayName %></span>
+        <span class="msg-time muted"><%= m.sentAt.toISOString().slice(0, 16).replace("T", " ") %></span>
+        <% if (m.body) { %><div class="msg-body"><%= m.body %></div><% } %>
+        <% if (m.imagePath) { %>
+          <a href="<%= m.imagePath %>" target="_blank"><img src="<%= m.imagePath %>" class="msg-image" alt=""></a>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<div class="box">
+  <div class="box-header">Send a message</div>
+  <div class="box-body">
+    <% if (message) { %><div class="form-error"><%= message %></div><% } %>
+    <form method="post" action="/messages/<%= profileHref %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+      <textarea name="body" rows="4" maxlength="5000" class="msg-input"></textarea>
+      <div class="mb"><input type="file" name="file" accept="image/*"></div>
+      <div><button type="submit" class="btn">Send</button> <span class="hint">Up to 5000 characters, plus an optional picture.</span></div>
+    </form>
+  </div>
+</div>
+<%# socket.io itself is loaded in the head partial for all logged-in pages %>
+<script src="/js/thread.js"></script>
+<%- include("partials/foot") %>

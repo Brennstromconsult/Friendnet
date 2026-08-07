@@ -1,0 +1,104 @@
+<%- include("partials/head", { pageTitle: "Friends" }) %>
+<% if (message) { %>
+<div class="box">
+  <div class="box-body"><%= message %></div>
+</div>
+<% } %>
+
+<% if (incoming.length) { %>
+<div class="box">
+  <div class="box-header">Friend requests</div>
+  <div class="box-body">
+    <table class="datatable">
+      <% incoming.forEach(function (r) { %>
+      <tr>
+        <td><a href="/profile/<%= r.requester.username %>"><%= r.requester.profile ? r.requester.profile.displayName : r.requester.username %></a></td>
+        <td style="text-align: right; white-space: nowrap;">
+          <form method="post" action="/friends/accept/<%= r.id %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn">Confirm</button>
+          </form>
+          <form method="post" action="/friends/decline/<%= r.id %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn">Ignore</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<div class="box">
+  <div class="box-header">My friends (<%= friends.length %>)</div>
+  <div class="box-body">
+    <% if (!friends.length) { %>
+      <p class="muted">No friends yet. Add one below.</p>
+    <% } else { %>
+    <table class="datatable">
+      <% friends.forEach(function (f) { %>
+      <tr>
+        <td><a href="/profile/<%= f.user.username %>"><%= f.user.profile ? f.user.profile.displayName : f.user.username %></a></td>
+        <td style="text-align: right; white-space: nowrap;">
+          <form method="post" action="/friends/remove/<%= f.friendshipId %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="linkbtn">remove</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<% if (outgoing.length) { %>
+<div class="box">
+  <div class="box-header">Sent requests</div>
+  <div class="box-body">
+    <table class="datatable">
+      <% outgoing.forEach(function (r) { %>
+      <tr>
+        <td><a href="/profile/<%= r.addressee.username %>"><%= r.addressee.profile ? r.addressee.profile.displayName : r.addressee.username %></a></td>
+        <td style="text-align: right;">
+          <form method="post" action="/friends/cancel/<%= r.id %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="linkbtn">cancel</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<% if (blocked.length) { %>
+<div class="box">
+  <div class="box-header">Blocked</div>
+  <div class="box-body">
+    <table class="datatable">
+      <% blocked.forEach(function (r) { %>
+      <tr>
+        <td><%= r.addressee.profile ? r.addressee.profile.displayName : r.addressee.username %></td>
+        <td style="text-align: right;">
+          <form method="post" action="/friends/unblock/<%= r.id %>" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="linkbtn">unblock</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<div class="box">
+  <div class="box-header">Add a friend</div>
+  <div class="box-body">
+    <p class="muted">Use the search bar at the top to find friends by name, then hit <strong>Add friend</strong>. They'll get a request to confirm.</p>
+  </div>
+</div>
+<%- include("partials/foot") %>

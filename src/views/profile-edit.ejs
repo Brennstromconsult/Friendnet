@@ -1,0 +1,261 @@
+<%- include("partials/head", { pageTitle: "Edit profile" }) %>
+
+<% if (saved) { %>
+<div class="box"><div class="box-body saved-msg"><%= saved %></div></div>
+<% } %>
+<% if (errors.length) { %>
+<div class="box"><div class="box-body">
+  <% errors.forEach(function (e) { %><div class="form-error"><%= e %></div><% }) %>
+</div></div>
+<% } %>
+
+<div class="box">
+  <div class="box-header">Edit profile <a class="editlink" href="/profile/<%= currentUser.username %>">[ view my profile ]</a></div>
+  <div class="box-body">
+    <p class="muted">Six sections below, each saves separately — expand a section to edit it.</p>
+  </div>
+</div>
+
+<%# ---------------- AUTO PROFILE ---------------- %>
+<div class="box" id="auto-profile">
+  <div class="box-header">🎲 Auto profile</div>
+  <div class="box-body">
+    <p class="muted">Feeling indecisive? <strong>AUTO PROFILE</strong> throws away
+      <em>everything</em> on your profile &mdash; status, bio, favourites, theme, boxes,
+      and your profile picture &mdash; and rolls you a brand-new, randomly assigned
+      personality pulled from an endless deck. You do not get to choose which, and
+      you'll never see the same one twice. The only thing that survives is your name.
+      There is no undo.</p>
+    <form method="post" action="/profile/auto" id="auto-profile-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn auto-profile-btn">🎲 AUTO PROFILE</button>
+    </form>
+  </div>
+</div>
+
+<%# ---------------- 1. name + status ---------------- %>
+<div class="box" id="identity">
+  <div class="box-header">Name &amp; status</div>
+  <div class="box-body">
+    <form method="post" action="/profile/edit/identity">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <table class="formtable">
+        <tr><td class="label">Display name:</td>
+            <td><input type="text" name="displayName" value="<%= profile.displayName %>" maxlength="50"></td></tr>
+        <tr><td class="label">Status:</td>
+            <td><input type="text" name="statusText" value="<%= profile.statusText %>" maxlength="150" size="50">
+                <div class="hint">e.g. "is eating waffles" &mdash; shown at the top of your profile</div></td></tr>
+        <tr><td class="label"></td>
+            <td><label><input type="checkbox" name="statusThirdPerson" <%= theme.statusThirdPerson ? "checked" : "" %>>
+                Show my name before the status (&ldquo;<%= profile.displayName %> is&hellip;&rdquo;)</label></td></tr>
+        <tr><td></td><td><button type="submit" class="btn">Save</button></td></tr>
+      </table>
+    </form>
+  </div>
+</div>
+
+<%# ---------------- 2. classic info fields ---------------- %>
+<details class="box" id="info">
+  <summary class="box-header">Profile info</summary>
+  <div class="box-body">
+    <form method="post" action="/profile/edit/info">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <table class="formtable">
+        <tr><td class="label">Hometown:</td><td><input type="text" name="hometown" value="<%= fields.hometown %>" maxlength="100"></td></tr>
+        <tr><td class="label">Birthday:</td><td><input type="text" name="birthday" value="<%= fields.birthday %>" maxlength="100"></td></tr>
+        <tr><td class="label">Relationship status:</td>
+            <td><select name="relationship">
+              <option value="">&mdash;</option>
+              <option value="single" <%= fields.relationship === "single" ? "selected" : "" %>>Single</option>
+              <option value="in_a_relationship" <%= fields.relationship === "in_a_relationship" ? "selected" : "" %>>In a Relationship</option>
+              <option value="engaged" <%= fields.relationship === "engaged" ? "selected" : "" %>>Engaged</option>
+              <option value="married" <%= fields.relationship === "married" ? "selected" : "" %>>Married</option>
+              <option value="its_complicated" <%= fields.relationship === "its_complicated" ? "selected" : "" %>>It's Complicated</option>
+            </select></td></tr>
+        <tr><td class="label">Political views:</td><td><input type="text" name="political" value="<%= fields.political %>" maxlength="100"></td></tr>
+        <tr><td class="label">Religious views:</td><td><input type="text" name="religious" value="<%= fields.religious %>" maxlength="100"></td></tr>
+        <tr><td class="label">IM handle:</td><td><input type="text" name="imHandle" value="<%= fields.imHandle %>" maxlength="100"></td></tr>
+        <tr><td class="label">Education:</td><td><textarea name="education" rows="2" cols="50" maxlength="500"><%= fields.education %></textarea></td></tr>
+        <tr><td class="label">Work:</td><td><textarea name="work" rows="2" cols="50" maxlength="500"><%= fields.work %></textarea></td></tr>
+        <tr><td class="label">Activities:</td><td><textarea name="activities" rows="2" cols="50" maxlength="500"><%= fields.activities %></textarea></td></tr>
+        <tr><td class="label">Interests:</td><td><textarea name="interests" rows="2" cols="50" maxlength="500"><%= fields.interests %></textarea></td></tr>
+        <tr><td class="label">Favorite music:</td><td><textarea name="music" rows="2" cols="50" maxlength="500"><%= fields.music %></textarea></td></tr>
+        <tr><td class="label">Favorite movies:</td><td><textarea name="movies" rows="2" cols="50" maxlength="500"><%= fields.movies %></textarea></td></tr>
+        <tr><td class="label">Favorite TV shows:</td><td><textarea name="tv" rows="2" cols="50" maxlength="500"><%= fields.tv %></textarea></td></tr>
+        <tr><td class="label">Favorite books:</td><td><textarea name="books" rows="2" cols="50" maxlength="500"><%= fields.books %></textarea></td></tr>
+        <tr><td class="label">Quotes:</td><td><textarea name="quotes" rows="3" cols="50" maxlength="2000"><%= fields.quotes %></textarea></td></tr>
+        <tr><td class="label">About me:</td><td><textarea name="aboutMe" rows="4" cols="50" maxlength="2000"><%= fields.aboutMe %></textarea></td></tr>
+        <tr><td></td><td><button type="submit" class="btn">Save info</button></td></tr>
+      </table>
+    </form>
+  </div>
+</details>
+
+<%# ---------------- 3. theme ---------------- %>
+<details class="box" id="theme">
+  <summary class="box-header">Theme</summary>
+  <div class="box-body">
+    <form method="post" action="/profile/edit/theme">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <table class="formtable">
+        <tr><td class="label">Colors:</td><td>
+          <div class="colorgrid">
+            <label><input type="color" name="color_pageBg" value="<%= theme.colors.pageBg %>"> page background</label>
+            <label><input type="color" name="color_headerBg" value="<%= theme.colors.headerBg %>"> profile header</label>
+            <label><input type="color" name="color_headerText" value="<%= theme.colors.headerText %>"> header text</label>
+            <label><input type="color" name="color_boxBg" value="<%= theme.colors.boxBg %>"> box background</label>
+            <label><input type="color" name="color_boxHeaderBg" value="<%= theme.colors.boxHeaderBg %>"> box header</label>
+            <label><input type="color" name="color_boxHeaderText" value="<%= theme.colors.boxHeaderText %>"> box header text</label>
+            <label><input type="color" name="color_sidebarBg" value="<%= theme.colors.sidebarBg %>"> sidebar boxes</label>
+            <label><input type="color" name="color_border" value="<%= theme.colors.border %>"> borders</label>
+            <label><input type="color" name="color_link" value="<%= theme.colors.link %>"> links</label>
+            <label><input type="color" name="color_text" value="<%= theme.colors.text %>"> text</label>
+          </div>
+        </td></tr>
+        <tr><td class="label">Background pattern:</td><td>
+          <div class="patterngrid">
+            <label class="patternopt"><input type="radio" name="pattern" value="none" <%= theme.pattern === "none" ? "checked" : "" %>><span class="swatch" style="background:#fff"></span>none</label>
+            <% ["dots","grid","stripes_diag","stripes_h","stripes_v","checker","plus","zigzag","waves","circles","rings","diamonds","triangles","bricks","hearts","stars","crosshatch","scales","honeycomb","confetti"].forEach(function (p) { %>
+              <label class="patternopt"><input type="radio" name="pattern" value="<%= p %>" <%= theme.pattern === p ? "checked" : "" %>><span class="swatch pattern-<%= p %>"></span><%= p.replace(/_/g, " ") %></label>
+            <% }) %>
+            <% if (theme.bgImagePath) { %>
+              <label class="patternopt"><input type="radio" name="pattern" value="image" <%= theme.pattern === "image" ? "checked" : "" %>><span class="swatch" style="background-image:url('<%= theme.bgImagePath %>');background-size:cover"></span>my image</label>
+            <% } %>
+          </div>
+        </td></tr>
+        <tr><td class="label">Image mode:</td><td>
+          <select name="bgMode">
+            <option value="tile" <%= theme.bgMode === "tile" ? "selected" : "" %>>tiled</option>
+            <option value="stretch" <%= theme.bgMode === "stretch" ? "selected" : "" %>>stretched</option>
+            <option value="fixed" <%= theme.bgMode === "fixed" ? "selected" : "" %>>tiled, fixed (doesn't scroll)</option>
+          </select>
+          <span class="hint">only used with an uploaded background image</span>
+        </td></tr>
+        <tr><td class="label">Font:</td><td>
+          <select name="font">
+            <option value="tahoma" <%= theme.font === "tahoma" ? "selected" : "" %>>Tahoma (the classic)</option>
+            <option value="verdana" <%= theme.font === "verdana" ? "selected" : "" %>>Verdana</option>
+            <option value="georgia" <%= theme.font === "georgia" ? "selected" : "" %>>Georgia</option>
+            <option value="courier" <%= theme.font === "courier" ? "selected" : "" %>>Courier</option>
+            <option value="comic" <%= theme.font === "comic" ? "selected" : "" %>>Comic Sans</option>
+          </select>
+          size <input type="number" name="fontSize" value="<%= theme.fontSize %>" min="9" max="16" style="width: 45px;"> px
+        </td></tr>
+        <tr><td class="label">Layout:</td><td>
+          <select name="layout">
+            <option value="two" <%= theme.layout === "two" ? "selected" : "" %>>two columns (sidebar + main)</option>
+            <option value="one" <%= theme.layout === "one" ? "selected" : "" %>>one column</option>
+          </select>
+        </td></tr>
+        <tr><td></td><td><button type="submit" class="btn">Save theme</button></td></tr>
+      </table>
+    </form>
+  </div>
+</details>
+
+<%# ---------------- 4. pictures & media (multipart: csrf goes in the query) ---------------- %>
+<details class="box" id="media">
+  <summary class="box-header">Pictures &amp; media</summary>
+  <div class="box-body">
+    <table class="formtable">
+      <tr>
+        <td class="label">Profile picture:</td>
+        <td>
+          <% if (profile.avatarPath) { %><img src="<%= profile.avatarPath %>" alt="" class="thumb"><% } %>
+          <form method="post" action="/profile/edit/avatar?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" style="display:inline">
+            <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+            <button type="submit" class="btn">Upload</button>
+          </form>
+          <% if (profile.avatarPath) { %>
+          <form method="post" action="/profile/edit/remove/avatar" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="linkbtn">remove</button>
+          </form>
+          <% } %>
+          <div class="hint">jpeg/png/webp/gif, 5 MB max &mdash; resized to fit 400&times;400</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Banner:</td>
+        <td>
+          <% if (theme.bannerPath) { %><img src="<%= theme.bannerPath %>" alt="" class="thumb thumb-wide"><% } %>
+          <form method="post" action="/profile/edit/banner?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" style="display:inline">
+            <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+            <button type="submit" class="btn">Upload</button>
+          </form>
+          <% if (theme.bannerPath) { %>
+          <form method="post" action="/profile/edit/remove/banner" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="linkbtn">remove</button>
+          </form>
+          <% } %>
+          <div class="hint">wide image shown across the top of your profile</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Background image:</td>
+        <td>
+          <form method="post" action="/profile/edit/background?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" style="display:inline">
+            <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif" required>
+            <button type="submit" class="btn">Upload</button>
+          </form>
+          <% if (theme.bgImagePath) { %>
+          <form method="post" action="/profile/edit/remove/background" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="linkbtn">remove</button>
+          </form>
+          <% } %>
+          <div class="hint">used as your page background when the pattern is set to "my image"</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Profile song:</td>
+        <td>
+          <form method="post" action="/profile/edit/song?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+            <input type="text" name="songTitle" value="<%= theme.songTitle %>" maxlength="100" placeholder="song title">
+            <input type="file" name="file" accept="audio/mpeg">
+            <button type="submit" class="btn">Save song</button>
+          </form>
+          <% if (theme.songPath) { %>
+          <form method="post" action="/profile/edit/remove/song" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="linkbtn">remove song</button>
+          </form>
+          <% } %>
+          <div class="hint">MP3, 8 MB max. Click-to-play only &mdash; it never autoplays.</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</details>
+
+<%# ---------------- 5. boxes: order, visibility, custom boxes ---------------- %>
+<details class="box" id="boxes">
+  <summary class="box-header">Profile boxes</summary>
+  <div class="box-body">
+    <form method="post" action="/profile/edit/boxes">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <p class="hint mb">Drag rows to reorder (or edit the numbers), untick to hide a box. Boxes with nothing in them are hidden automatically.</p>
+      <input type="hidden" name="knownBoxes" value="<%= boxes.map(function (b) { return b.key; }).join(',') %>">
+      <table class="datatable" id="boxlist">
+        <tr><th style="width:60px">Order</th><th style="width:60px">Show</th><th>Box</th></tr>
+        <% boxes.forEach(function (box, i) { %>
+        <tr draggable="true">
+          <td><input type="number" name="order_<%= box.key %>" value="<%= i + 1 %>" min="1" max="99" style="width: 45px;"></td>
+          <td><input type="checkbox" name="show_<%= box.key %>" <%= theme.hiddenBoxes.indexOf(box.key) === -1 ? "checked" : "" %>></td>
+          <td class="draghandle"><%= box.title %><% if (box.key.indexOf("custom:") === 0) { %> <span class="muted">(custom box)</span><% } %></td>
+        </tr>
+        <% }) %>
+      </table>
+
+      <p style="margin-top: 12px;"><strong>Custom boxes</strong> <span class="hint">up to five of your own &mdash; give one a title and some text and it appears on your profile</span></p>
+      <% ["c1","c2","c3","c4","c5"].forEach(function (id) { %>
+        <% const cb = theme.customBoxes.find(function (b) { return b.id === id; }); %>
+        <div class="customslot">
+          <input type="text" name="custom_title_<%= id %>" value="<%= cb ? cb.title : "" %>" maxlength="50" placeholder="box title">
+          <textarea name="custom_body_<%= id %>" rows="2" cols="60" maxlength="2000" placeholder="box text"><%= cb ? cb.body : "" %></textarea>
+        </div>
+      <% }) %>
+      <button type="submit" class="btn">Save boxes</button>
+    </form>
+  </div>
+</details>
+
+<script src="/js/profile-edit.js"></script>
+<%- include("partials/foot") %>

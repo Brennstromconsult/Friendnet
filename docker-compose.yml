@@ -1,0 +1,81 @@
+# friendnet — self-hosted stack.
+#
+#   caddy  — public entrypoint on :80/:443, terminates TLS with an automatic
+#            Let's Encrypt certificate for ${DOMAIN}, reverse-proxies to app.
+#   app    — the Node/Express server. Not published to the host; only Caddy
+#            (on the internal compose network) can reach it.
+#   db     — Postgres 17, internal-only.
+#
+# Quick start: copy .env.example to .env, set DOMAIN + ACME_EMAIL + secrets,
+# point your domain's DNS A record at this host, then `docker compose up -d`.
+#
+# Already run your own reverse proxy? See README (# Bring your own proxy) —
+# drop the caddy service and publish the app port instead.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+    expose:
+      - "3000"
+    volumes:
+      - fn_uploads:/app/uploads
+      - fn_logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: friendnet
+      POSTGRES_USER: friendnet
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - fn_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U friendnet -d friendnet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  fn_uploads:
+  fn_db_data:
+  fn_logs:
+  caddy_data:
+  caddy_config:

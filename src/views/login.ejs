@@ -1,0 +1,23 @@
+<%- include("partials/head", { pageTitle: "Login", splash: true }) %>
+<div class="hero">
+  <div class="hero-logo">friendnet</div>
+  <div class="hero-tagline">Fuck six degrees of separation, lets do one.</div>
+</div>
+<div class="centered-narrow">
+  <div class="box">
+    <div class="box-header">Login to friendnet</div>
+    <div class="box-body">
+      <% if (error) { %><div class="form-error"><%= error %></div><% } %>
+      <form method="post" action="/login">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <table class="formtable">
+          <tr><td class="label">Username:</td><td><input type="text" name="username" autofocus></td></tr>
+          <tr><td class="label">Password:</td><td><input type="password" name="password"></td></tr>
+          <tr><td></td><td><button type="submit" class="btn">Login</button></td></tr>
+        </table>
+      </form>
+    </div>
+  </div>
+  <div class="smallprint">Ask Simon for a invite.</div>
+</div>
+<%- include("partials/foot") %>

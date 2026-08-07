@@ -1,0 +1,11 @@
+<div class="like-widget" data-postid="<%= postId %>" data-csrf="<%= csrfToken %>">
+  <button type="button" class="linkbtn like-btn" data-liked="<%= summary.likedByMe ? "1" : "0" %>"><%= summary.likedByMe ? "Unlike" : "Like" %></button>
+  <% if (summary.count > 0) { %>
+    <span class="like-summary muted"><%
+      var shown = summary.names.slice(0, 3);
+      var rest = summary.count - shown.length;
+      var joined = shown.length <= 1 ? shown.join("") : shown.slice(0, -1).join(", ") + " and " + shown[shown.length - 1];
+      if (rest > 0) joined += " and " + rest + (rest === 1 ? " other" : " others");
+    %><%= joined %> <%= summary.count === 1 && summary.names[0] !== "You" ? "likes" : "like" %> this.</span>
+  <% } %>
+</div>

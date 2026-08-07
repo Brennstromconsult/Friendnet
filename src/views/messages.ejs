@@ -1,0 +1,23 @@
+<%- include("partials/head", { pageTitle: "Messages" }) %>
+<div class="box">
+  <div class="box-header">My messages</div>
+  <div class="box-body">
+    <% if (!threads.length) { %>
+      <p class="muted">No messages yet. Open a conversation from a friend's profile or <a href="/friends">your friends list</a>.</p>
+    <% } else { %>
+    <table class="datatable">
+      <% threads.forEach(function (t) { %>
+      <tr>
+        <td>
+          <a href="/messages/<%= t.user.username %>"><%= t.user.profile ? t.user.profile.displayName : t.user.username %></a>
+          <% if (t.unread > 0) { %><strong class="unread-count">(<%= t.unread %> new)</strong><% } %>
+          <div class="msg-preview muted"><%= t.last.senderId === currentUser.id ? "You: " : "" %><%= t.last.body.length > 80 ? t.last.body.slice(0, 80) + "…" : t.last.body %></div>
+        </td>
+        <td style="text-align: right; white-space: nowrap;" class="muted"><%= t.last.sentAt.toISOString().slice(0, 16).replace("T", " ") %></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  </div>
+</div>
+<%- include("partials/foot") %>
