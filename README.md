@@ -14,6 +14,33 @@ a friends list, wall posts, and a bit of personality — not an engagement machi
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/login.jpg" alt="Invite-only login screen" width="260"><br>
+      <sub><b>Invite-only login</b> — no open sign-up; you're in only if a member invites you.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/profile-theme.jpg" alt="A fully themed profile" width="260"><br>
+      <sub><b>Per-profile theming</b> — custom colours, banner, avatar and info boxes.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/profile-wall.jpg" alt="Profile with friends list and wall" width="260"><br>
+      <sub><b>Profiles &amp; walls</b> — friends list, wall posts with text and pictures, likes and comments.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/messages.jpg" alt="Real-time direct messages" width="260"><br>
+      <sub><b>Real-time messaging</b> — 1:1 threads with text and images over WebSockets.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Features
 
 - **Invite-only registration** — no open sign-up; accounts exist only via invite codes an admin (or member) generates.
