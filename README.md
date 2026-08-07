@@ -1,16 +1,19 @@
 # friendnet
 
-**An invite-only, self-hosted social network for you and your friends — styled after 2008-era Facebook.**
-
-Fuck six degrees of separation, let's do one.
+**An invite-only, self-hosted social network for you and your friends 
 
 friendnet is a small, private social network you run on your own server. No ads,
-no algorithm, no data brokers, no third-party requests — just profiles, walls,
+no algorithm, no data brokers, no third-party requests, just profiles, walls,
 photos, and real-time messaging for a group of people who actually know each
 other. Registration is invite-only, so nobody joins unless someone lets them in.
 
-It's deliberately built in the spirit of *old* Facebook: profile customization,
-a friends list, wall posts, and a bit of personality — not an engagement machine.
+Features:
+A extreme amount of profile customization options. 
+Auto-Profile, lazy friends? Simply create a profile automatically.
+Private messaging
+Wall posts
+Likes!
+
 
 ---
 
