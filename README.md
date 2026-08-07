@@ -7,14 +7,6 @@ no algorithm, no data brokers, no third-party requests, just profiles, walls,
 photos, and real-time messaging for a group of people who actually know each
 other. Registration is invite-only, so nobody joins unless someone lets them in.
 
-Features:
-A extreme amount of profile customization options. 
-Auto-Profile, lazy friends? Simply create a profile automatically.
-Private messaging
-Wall posts
-Likes!
-
-
 ---
 
 ## Screenshots
